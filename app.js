@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * XTRAIN: hex recall trainer.
+ * HEXSIGHT: hex recall trainer.
  *
  * Decimal drills. A byte is HI*16 + LO, so each stage trains one piece until
  * recall is automatic:
@@ -20,7 +20,8 @@
  * stable, so you are never juggling more unknowns than working memory holds.
  */
 
-const STORE_KEY = "xtrain.v1";
+const STORE_KEY = "hexsight.v1";
+const LEGACY_STORE_KEY = "xtrain.v1";       // pre-rename progress, migrated on load
 const QUEUE_LEN = 3;          // items shown in the NEXT preview
 const MAX_BOX = 5;
 const MASTERED = 4;
@@ -192,6 +193,12 @@ function freshMode(name) {
 }
 
 function load() {
+  // Carry progress over from the old name once, then drop the old key.
+  const legacy = localStorage.getItem(LEGACY_STORE_KEY);
+  if (legacy !== null) {
+    if (localStorage.getItem(STORE_KEY) === null) localStorage.setItem(STORE_KEY, legacy);
+    localStorage.removeItem(LEGACY_STORE_KEY);
+  }
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
     if (s && s.modes) {
