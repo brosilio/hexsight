@@ -1,0 +1,353 @@
+:root {
+  --bg: #020902;
+  --fg: #9dff9d;
+  --mid: #4fb84f;
+  --dim: #1d4d1d;
+  --bad: #ffcf5a;
+  --glow: 0 0 4px rgba(157, 255, 157, .55), 0 0 12px rgba(157, 255, 157, .18);
+  --line: 3px;
+  --font: "Share Tech Mono", "DejaVu Sans Mono", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #1a1c1b;
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 2vmin;
+}
+
+/* Physical display housing */
+.bezel {
+  width: min(1000px, 100%);
+  padding: 22px 22px 30px;
+  border-radius: 14px;
+  background: linear-gradient(#3a3d3b, #262827);
+  box-shadow: inset 0 2px 0 #555, inset 0 -3px 0 #111, 0 10px 30px #000;
+}
+
+.screen {
+  position: relative;
+  padding: 14px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at center, #041304 0%, var(--bg) 75%);
+  box-shadow: inset 0 0 40px #000;
+  overflow: hidden;
+}
+
+/* Scanlines + faint flicker */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  animation: flicker 6s infinite steps(1);
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .85; } 48% { opacity: 1; } }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.3fr;
+  gap: 0;
+  text-shadow: var(--glow);
+}
+
+.panel {
+  border: var(--line) solid var(--fg);
+  box-shadow: var(--glow);
+  margin: -1.5px;            /* panels share borders like the reference */
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.label {
+  font-size: 22px;
+  letter-spacing: .06em;
+  display: flex;
+  gap: .8em;
+  justify-content: center;
+  margin-top: 6px;
+}
+.dim { color: var(--mid); }
+
+/* --- bits --- */
+/* One row: high nibble under the first hex digit, low nibble under the second. */
+.bits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 18px repeat(4, 1fr);
+  gap: 5px;
+  width: min(100%, 340px);
+  margin-top: 8px;
+}
+.bit {
+  aspect-ratio: 1;
+  border: 2px solid var(--dim);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--dim);
+  text-shadow: none;
+  transition: background .08s;
+}
+/* Place-value row above the bits: always dim, same grid so columns line up */
+.places { margin-top: 10px; }
+.places + .bits { margin-top: 5px; }
+.places .bit { font-size: 15px; }
+.bit.on { background: var(--fg); border-color: var(--fg); box-shadow: var(--glow); color: var(--bg); }
+.bits.hidden .bit { border-color: var(--dim); background: transparent; box-shadow: none; color: transparent; }
+.bits.hidden .bit.on.reveal { background: var(--mid); border-color: var(--mid); color: var(--bg); }
+.bits.hidden .bit.reveal:not(.on) { color: var(--dim); }
+
+/* Color: each row takes its nibble's Tetris color (--c is set per cell). */
+.bits.color .bit.on { background: var(--c); border-color: var(--c); box-shadow: 0 0 8px var(--c); }
+/* Color without shape: the whole row glows in its color, no bit pattern. */
+.bits.color.hidden .bit { background: color-mix(in srgb, var(--c) 35%, transparent); border-color: var(--c); color: transparent; }
+.bits.color.hidden .bit.on.reveal { background: var(--c); border-color: var(--c); color: var(--bg); }
+
+/* --- readout --- */
+.readout-panel { position: relative; }
+.next {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 20px;
+  color: var(--mid);
+  letter-spacing: .15em;
+}
+.next b { color: var(--dim); font-weight: normal; margin-right: .4em; }
+.hex {
+  font-size: clamp(90px, 15vw, 170px);
+  line-height: 1;
+  letter-spacing: .08em;
+  transition: color .1s;
+}
+.answer-line { font-size: 40px; margin-top: 14px; letter-spacing: .1em; }
+.answer { display: inline-block; min-width: 2ch; text-align: right; }
+.cursor { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.readout-panel.hit .hex { color: #fff; }
+.readout-panel.miss .hex, .readout-panel.miss .answer { color: var(--bad); text-shadow: 0 0 8px rgba(255,207,90,.6); }
+.hex span[style] { text-shadow: 0 0 10px currentColor, 0 0 2px currentColor; }
+.readout-panel.miss .hex span { color: var(--bad) !important; }
+
+/* --- dial --- */
+#dial { width: 100%; max-width: 300px; overflow: visible; }
+#dial .arc, #dial .tick { stroke: var(--fg); fill: none; }
+#dial text { fill: var(--fg); font-family: var(--font); }
+#dial .sector { fill: var(--fg); opacity: 0; transition: opacity .15s; }
+#dial .sector.lit { opacity: .25; }
+#dial.color .sector { opacity: .16; }
+#dial.color .sector.lit { opacity: .75; }
+#dial .needle { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; transition: transform .25s cubic-bezier(.3,1.4,.6,1); transform-origin: 100px 100px; }
+#dial .hub { fill: var(--bg); stroke: var(--fg); stroke-width: 3; }
+
+/* --- layout --- */
+.grid {
+  grid-template-areas:
+    "legend legend  legend"
+    "stats  readout dial"
+    "map    map     map"
+    "status status  status"
+    "keys   keys    keys";
+}
+.readout-panel{ grid-area: readout; }
+.dial-panel   { grid-area: dial; }
+.map-panel    { grid-area: map; flex-direction: row; gap: 18px; }
+.status       { grid-area: status; }
+.softkeys     { grid-area: keys; }
+
+/* Numpad on: it sits beside the readout and the gauge drops to the map row. */
+.grid.pad-on {
+  grid-template-areas:
+    "legend legend  legend"
+    "stats  readout pad"
+    "map    map     dial"
+    "status status  status"
+    "keys   keys    keys";
+}
+.pad-panel { grid-area: pad; display: none; }
+.grid.pad-on .pad-panel { display: flex; }
+
+/* --- numpad --- */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 5px;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 4 / 4.4;
+}
+.pk {
+  font-family: var(--font);
+  font-size: 22px;
+  color: var(--fg);
+  text-shadow: var(--glow);
+  background: transparent;
+  border: 2px solid var(--fg);
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background .12s, color .12s;
+}
+.pk.inert { border-color: var(--dim); color: var(--dim); text-shadow: none; cursor: default; font-size: 15px; }
+.pk.zero  { grid-column: span 2; }
+.pk.tall  { grid-row: span 2; }
+.pk.ent   { font-size: 15px; }
+/* Tactile bump on 5, like the real key */
+.pk.home::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 6px;
+  width: 14px; height: 2px;
+  margin-left: -7px;
+  background: currentColor;
+}
+.pk.press { background: var(--fg); color: var(--bg); text-shadow: none; transition: none; }
+.pk.bad   { background: var(--bad); border-color: var(--bad); color: var(--bg); text-shadow: none; transition: none; }
+.pk.hint  { background: var(--bad); border-color: var(--bad); color: var(--bg); text-shadow: none; box-shadow: 0 0 12px var(--bad); transition: none; }
+
+/* --- 0-F legend strip --- */
+.legend {
+  grid-area: legend;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+  padding: 8px 10px 18px;   /* room for the HI/LO tags */
+}
+.lg {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--bg);
+  text-shadow: none;
+  background: var(--c);
+  opacity: .55;
+  position: relative;
+  transition: opacity .12s, transform .12s;
+}
+.legend.mono .lg { background: transparent; color: var(--fg); border: 2px solid var(--dim); text-shadow: var(--glow); }
+.lg.cur {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px var(--c), 0 0 0 2px #fff;
+}
+.legend.mono .lg.cur { border-color: var(--fg); box-shadow: var(--glow); }
+/* Tag which digit is high vs low */
+.lg[data-tag]::after {
+  content: attr(data-tag);
+  position: absolute;
+  bottom: -15px;
+  font-size: 11px;
+  color: var(--fg);
+  text-shadow: var(--glow);
+}
+@media (max-width: 720px) { .lg { font-size: 15px; height: 26px; } }
+
+/* --- stats --- */
+.stats { grid-area: stats; display: grid; grid-template-rows: repeat(3, 1fr); }
+.stat .label { font-size: 16px; }
+.stat .stat-val { font-size: 28px; }
+
+/* --- map --- */
+.map {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.map.n16  { grid-template-columns: repeat(16, 1fr); }
+.map.n256 { grid-template-columns: repeat(16, 1fr); flex: 0 1 360px; }
+.cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--dim);
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  text-shadow: none;
+  min-height: 0;
+}
+.map.n256 .cell { font-size: 0; }
+.map.nchar { grid-template-columns: repeat(16, 1fr); flex: 0 1 420px; }
+.map.nchar .cell { font-size: 13px; }
+.cell.cur { outline: 2px solid #fff; outline-offset: -1px; }
+.map-panel .label { writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font-size: 18px; }
+
+/* --- status line --- */
+.status {
+  align-items: flex-start;
+  font-size: 28px;
+  letter-spacing: .05em;
+  padding: 10px 16px;
+  min-height: 60px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* --- soft keys --- */
+.softkeys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);   /* row 1: drills, row 2: switches */
+  margin-top: 0;
+}
+.key {
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1.05;
+  color: var(--fg);
+  text-shadow: var(--glow);
+  background: transparent;
+  border: var(--line) solid var(--fg);
+  box-shadow: var(--glow);
+  margin: -1.5px;
+  padding: 12px 6px;
+  cursor: pointer;
+}
+.key:hover { background: rgba(157,255,157,.06); }
+.key.active { background: var(--fg); color: var(--bg); text-shadow: none; }
+.key:focus-visible { outline: 2px dashed #fff; outline-offset: -6px; }
+.sw { display: flex; justify-content: center; gap: 4px; margin-top: 4px; font-size: 16px; }
+.sw span { padding: 0 6px; color: var(--mid); }
+.toggle[data-on="0"] .sw [data-v="off"],
+.toggle[data-on="1"] .sw [data-v="on"] { background: var(--fg); color: var(--bg); text-shadow: none; }
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "legend  legend"
+      "readout readout"
+      "stats   dial"
+      "map     map"
+      "status  status"
+      "keys    keys";
+  }
+  .grid.pad-on {
+    grid-template-areas:
+      "legend  legend"
+      "readout readout"
+      "stats   pad"
+      "dial    dial"
+      "map     map"
+      "status  status"
+      "keys    keys";
+  }
+  .status { font-size: 18px; }
+  .key { font-size: 15px; }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XTRAIN</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bezel">
+    <div class="screen">
+      <div class="grid">
+
+        <!-- 0-F color legend; the digits on screen are highlighted -->
+        <section class="panel legend" id="legend"></section>
+
+        <!-- Main readout: hex, its bit shape directly beneath, then your answer -->
+        <section class="panel readout-panel">
+          <div class="next" id="next"></div>
+          <div class="hex" id="hex">--</div>
+          <div class="bits places" id="places"></div>
+          <div class="bits" id="bits"></div>
+          <div class="answer-line">
+            <span class="dim" id="answer-label">DEC</span>
+            <span class="answer" id="answer"></span><span class="cursor">_</span>
+          </div>
+        </section>
+
+        <!-- Dial: where the value sits in 0-255 -->
+        <section class="panel dial-panel">
+          <svg id="dial" viewBox="0 0 200 170" aria-hidden="true"></svg>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats">
+          <section class="panel stat"><div class="stat-val" id="streak">0</div><div class="label">STREAK</div></section>
+          <section class="panel stat"><div class="stat-val" id="acc">--</div><div class="label">ACC %</div></section>
+          <section class="panel stat"><div class="stat-val" id="speed">--</div><div class="label">AVG MS</div></section>
+        </div>
+
+        <!-- Mastery map -->
+        <section class="panel map-panel">
+          <div class="map" id="map"></div>
+          <div class="label" id="map-label">MASTERY</div>
+        </section>
+
+        <!-- On-screen numpad: mirrors a real keypad, lights keys as you type -->
+        <section class="panel pad-panel">
+          <div class="pad" id="pad"></div>
+        </section>
+
+        <!-- Status line -->
+        <section class="panel status" id="status">SYSTEM START IN PROGRESS</section>
+
+        <!-- Soft keys -->
+        <nav class="softkeys">
+          <button class="key" data-mode="nibble">NIBBLE<br>0-F</button>
+          <button class="key" data-mode="anchor">ANCHOR<br>X0</button>
+          <button class="key" data-mode="byte">BYTE<br>00-FF</button>
+          <button class="key" data-mode="ascii">ASCII<br>20-7E</button>
+          <button class="key" data-mode="utf8">UTF-8<br>ROLE</button>
+          <button class="key toggle" id="shape-key">SHAPE
+            <span class="sw"><span data-v="off">OFF</span><span data-v="on">ON</span></span>
+          </button>
+          <button class="key toggle" id="color-key">COLOR
+            <span class="sw"><span data-v="off">OFF</span><span data-v="on">ON</span></span>
+          </button>
+          <button class="key toggle" id="pad-key">NUMPAD
+            <span class="sw"><span data-v="off">OFF</span><span data-v="on">ON</span></span>
+          </button>
+          <button class="key toggle" id="sound-key">SOUND
+            <span class="sw"><span data-v="off">OFF</span><span data-v="on">ON</span></span>
+          </button>
+          <button class="key" id="reset-key">RESET<br>STATS</button>
+        </nav>
+
+      </div>
+    </div>
+  </div>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
