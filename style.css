@@ -11,10 +11,11 @@
 
 * { box-sizing: border-box; }
 
+/* The whole window is the display: no housing, one surface edge to edge. */
 html, body {
   margin: 0;
-  height: 100%;
-  background: #1a1c1b;
+  min-height: 100%;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
 }
@@ -23,30 +24,13 @@ body {
   display: grid;
   place-items: center;
   padding: 2vmin;
+  min-height: 100vh;
 }
 
-/* Physical display housing */
-.bezel {
-  width: min(1000px, 100%);
-  padding: 22px 22px 30px;
-  border-radius: 14px;
-  background: linear-gradient(#3a3d3b, #262827);
-  box-shadow: inset 0 2px 0 #555, inset 0 -3px 0 #111, 0 10px 30px #000;
-}
-
-.screen {
-  position: relative;
-  padding: 14px;
-  border-radius: 6px;
-  background: radial-gradient(ellipse at center, #041304 0%, var(--bg) 75%);
-  box-shadow: inset 0 0 40px #000;
-  overflow: hidden;
-}
-
-/* Scanlines + faint flicker */
-.screen::after {
+/* Scanlines + faint flicker over the whole viewport */
+body::after {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
@@ -55,6 +39,7 @@ body {
 @keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .85; } 48% { opacity: 1; } }
 
 .grid {
+  width: min(1000px, 100%);
   display: grid;
   grid-template-columns: 1fr 1.6fr 1.3fr;
   gap: 0;
